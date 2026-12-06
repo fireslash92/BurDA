@@ -1,6 +1,6 @@
 import { database } from "./db.ts";
 import { z } from "npm:zod@3.25.76";
-import { DEFAULT_AXES, canWriteFor, canReview, quarterPeriod, type AppState, type Member, type Period, type Indicator, type Ambassador, type Achievement, type EvidenceFile, type Target, type Audit } from "./domain.ts";
+import { DEFAULT_AXES, canWriteFor, canReview, quarterPeriod, type ActivityRequest, type AppState, type Member, type Period, type Indicator, type Ambassador, type Achievement, type EvidenceFile, type Target, type Audit } from "./domain.ts";
 type ChatGPTUser={email:string,userId:string,displayName:string};
 
 export class AppError extends Error { constructor(message:string,public status=400){super(message)} }
@@ -41,12 +41,13 @@ export async function getState(me:Member):Promise<AppState> {
     own?all<Ambassador>("SELECT * FROM ambassadors WHERE id=?",ownId):all<Ambassador>("SELECT * FROM ambassadors ORDER BY active DESC,name"),
     all<Period>("SELECT * FROM periods ORDER BY starts_on DESC"), all<Indicator>("SELECT * FROM indicators ORDER BY period_id,position"),
     own?all<Target>("SELECT * FROM targets WHERE ambassador_id=?",ownId):all<Target>("SELECT * FROM targets"),
-    own?all<Achievement>("SELECT * FROM achievements WHERE ambassador_id=? ORDER BY date DESC",ownId):all<Achievement>("SELECT * FROM achievements ORDER BY date DESC"),
-    own?all<EvidenceFile>("SELECT files.id,files.achievement_id,files.name,files.mime,files.size,files.created_at FROM files JOIN achievements ON files.achievement_id=achievements.id WHERE achievements.ambassador_id=?",ownId):all<EvidenceFile>("SELECT id,achievement_id,name,mime,size,created_at FROM files"),
+    own?all<Achievement>("SELECT * FROM achievements WHERE ambassador_id=? ORDER BY date DESC",ownId):all<Achievement>("SELECT * FROM achievements a WHERE NOT (a.status='draft' AND EXISTS(SELECT 1 FROM activity_requests r WHERE r.draft_id=a.id)) ORDER BY date DESC"),
+    own?all<EvidenceFile>("SELECT files.id,files.achievement_id,files.name,files.mime,files.size,files.created_at FROM files JOIN achievements ON files.achievement_id=achievements.id WHERE achievements.ambassador_id=?",ownId):all<EvidenceFile>("SELECT f.id,f.achievement_id,f.name,f.mime,f.size,f.created_at FROM files f JOIN achievements a ON a.id=f.achievement_id WHERE NOT (a.status='draft' AND EXISTS(SELECT 1 FROM activity_requests r WHERE r.draft_id=a.id))"),
     me.role==="admin"?all<Member>("SELECT * FROM members ORDER BY role,name"):Promise.resolve([]),
     canReview(me.role)?all<Audit>("SELECT * FROM audit ORDER BY created_at DESC LIMIT 100"):Promise.resolve([]),
+    own?all<ActivityRequest>("SELECT * FROM activity_requests WHERE ambassador_id=? ORDER BY created_at DESC",ownId):canReview(me.role)?all<ActivityRequest>("SELECT * FROM activity_requests ORDER BY created_at DESC"):Promise.resolve([]),
   ]);
-  return {me,ambassadors:res[0],periods:res[1],indicators:res[2],targets:res[3],achievements:res[4],files:res[5],members:res[6],audit:res[7]};
+  return {activities:res[8],me,ambassadors:res[0],periods:res[1],indicators:res[2],targets:res[3],achievements:res[4],files:res[5],members:res[6],audit:res[7]};
 }
 function admin(me:Member){if(me.role!=="admin")throw new AppError("هذه العملية لمدير المنصة فقط.",403)}
 export async function openPeriod(periodId:string) {
@@ -58,6 +59,7 @@ export async function openPeriod(periodId:string) {
 export async function editableAchievement(me:Member,achievementId:string) {
   const a=await database().prepare("SELECT * FROM achievements WHERE id=?").bind(achievementId).first<Achievement>();
   if(!a)throw new AppError("الإنجاز غير موجود.",404);
+  if(me.role!=="ambassador" && a.status==="draft" && await database().prepare("SELECT id FROM activity_requests WHERE draft_id=?").bind(a.id).first())throw new AppError("هذه المسودة للسفير حتى يرسلها للمراجعة.",403);
   if(!canWriteFor(me,a.ambassador_id))throw new AppError("لا يمكنك تعديل سجل سفير آخر.",403);
   if(a.status!=="draft"&&a.status!=="returned")throw new AppError("يمكن تعديل المسودات والإنجازات المعادة فقط.",409);
   await openPeriod(a.period_id);
@@ -65,6 +67,7 @@ export async function editableAchievement(me:Member,achievementId:string) {
 }
 export async function mutate(me:Member,input:unknown):Promise<{id?:string}> {
   const base=z.object({action:z.string()}).parse(input),db=database();
+  if(base.action.startsWith("activity:"))return activityAction(me,base.action,input);
   if(base.action==="ambassador") {
     admin(me);
     const v=z.object({id:key.optional(),name:label,organization:label,wilaya:z.enum(["البريمي","محضة","السنينة"]),email:optionalEmail,active:z.number().int().min(0).max(1).default(1)}).parse(input),aid=v.id??id();
@@ -126,9 +129,12 @@ export async function mutate(me:Member,input:unknown):Promise<{id?:string}> {
     if(v.date>today)throw new AppError("سجّل إنجازاً تم تنفيذه بالفعل، دون تاريخ مستقبلي.");
     if(!await db.prepare("SELECT id FROM indicators WHERE id=? AND period_id=?").bind(v.indicator_id,v.period_id).first())throw new AppError("المؤشر لا يتبع الفترة المحددة.");
     if(!await db.prepare("SELECT id FROM ambassadors WHERE id=? AND active=1").bind(v.ambassador_id).first())throw new AppError("السفير غير موجود أو ملفه مؤرشف.");
+    const training=await db.prepare("SELECT id FROM indicators WHERE period_id=? AND position=0").bind(v.period_id).first();
+    if(training?.id===v.indicator_id && (!v.id || !(await db.prepare("SELECT id FROM achievements WHERE id=? AND indicator_id=?").bind(v.id,v.indicator_id).first())))throw new AppError("ابدأ باستمارة نشاط للتوعية والتدريب. ينشئ تقييم المكتب مسودة الإنجاز.",409);
     const aid=v.id??id(),time=now();
     if(v.id) {
       const old=await editableAchievement(me,v.id);
+      if(await db.prepare("SELECT id FROM activity_requests WHERE draft_id=?").bind(aid).first() && (old.indicator_id!==v.indicator_id||old.date!==v.date||old.beneficiaries!==v.beneficiaries||old.quantity!==v.quantity))throw new AppError("المؤشر والكمية والتاريخ والحضور من تقييم النشاط ولا يمكن تغييرها.",409);
       if(old.ambassador_id!==v.ambassador_id||old.period_id!==v.period_id)throw new AppError("لا يمكن نقل الإنجاز إلى سفير أو فترة أخرى.");
       await db.batch([db.prepare("UPDATE achievements SET indicator_id=?,title=?,description=?,quantity=?,date=?,beneficiaries=?,evidence_url=?,status='draft',reviewer='',review_comment='',reviewed_at=NULL,updated_at=? WHERE id=? AND status IN ('draft','returned')").bind(v.indicator_id,v.title,v.description,v.quantity,v.date,v.beneficiaries,v.evidence_url,time,aid),logStatement(me.email,"تعديل مسودة إنجاز",aid,{before:old,after:v})]);
     } else await db.batch([db.prepare("INSERT INTO achievements (id,ambassador_id,indicator_id,period_id,title,description,quantity,date,beneficiaries,evidence_url,status,created_by,created_at,updated_at,reviewer,review_comment) VALUES (?,?,?,?,?,?,?,?,?,?,'draft',?,?,?,'','')").bind(aid,v.ambassador_id,v.indicator_id,v.period_id,v.title,v.description,v.quantity,v.date,v.beneficiaries,v.evidence_url,me.email,time,time),logStatement(me.email,"إضافة مسودة إنجاز",aid,v)]);
@@ -167,4 +173,40 @@ export async function mutate(me:Member,input:unknown):Promise<{id?:string}> {
     await db.batch([db.prepare("delete from public.users where id=?").bind(old.user_id),logStatement(me.email,"إزالة صلاحية مستخدم",old.user_id,old)]);return {};
   }
   throw new AppError("العملية غير معروفة.");
+}
+
+const day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s,"تاريخ غير صالح.");
+const paragraph=z.string().trim().min(1).max(1500);
+function muscatDay(){return new Date(Date.now()+4*3600000).toISOString().slice(0,10)}
+function earliestActivity(){const t=new Date(muscatDay()+"T00:00:00Z");let n=0;while(n<5){t.setUTCDate(t.getUTCDate()+1);if(![5,6].includes(t.getUTCDay()))n++;}return t.toISOString().slice(0,10)}
+async function activityAction(me:Member,action:string,input:unknown):Promise<{id?:string}> {
+ const db=database(),time=now();
+ if(action==="activity:submit"){
+  if(me.role!=="ambassador"||!me.ambassador_id)throw new AppError("تقديم الطلب متاح للسفير المرتبط بحسابه.",403);
+  const v=z.object({period_id:key,title:label,starts_on:day,ends_on:day,plan:z.object({place:paragraph,timing:paragraph,team:paragraph,audience:paragraph,goals:paragraph,needs:paragraph,phone:z.string().trim().regex(/^[+0-9٠-٩ ()-]{7,25}$/),signature:label})}).parse(input);
+  const p=await openPeriod(v.period_id);
+  if(!await db.prepare("SELECT id FROM ambassadors WHERE id=? AND active=1").bind(me.ambassador_id).first())throw new AppError("ملف السفير غير نشط.",403);
+  if(v.starts_on<earliestActivity()||v.ends_on<v.starts_on||v.starts_on<p.starts_on||v.ends_on>p.ends_on)throw new AppError("اختر موعداً ضمن الفترة وبعد خمسة أيام عمل على الأقل، وتأكد من ترتيب التاريخين.");
+  const rid=id();await db.batch([db.prepare("INSERT INTO activity_requests(id,period_id,ambassador_id,title,starts_on,ends_on,plan,applicant,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(rid,p.id,me.ambassador_id,v.title,v.starts_on,v.ends_on,JSON.stringify(v.plan),me.name,time),logStatement(me.email,"تقديم طلب نشاط",rid,{title:v.title})]);return {id:rid};
+ }
+ if(!canReview(me.role))throw new AppError("هذه العملية لمكتب المحافظ.",403);
+ const rid=z.object({id:key}).parse(input).id;
+ const a=await db.prepare("SELECT * FROM activity_requests WHERE id=?").bind(rid).first<ActivityRequest>();
+ if(!a)throw new AppError("لم يوجد طلب النشاط.",404);
+ if(action==="activity:evaluate"&&a.stage==="evaluated")return {id:a.draft_id!};
+ await openPeriod(a.period_id);
+ if(action==="activity:refer"&&me.role==="reviewer"&&a.stage==="submitted"){
+  await db.batch([db.prepare("UPDATE activity_requests SET stage='referred',referred_by=? WHERE id=?").bind(me.name,rid),logStatement(me.email,"إحالة نشاط لمسؤول المكتب",rid,{})]);return {};
+ }
+ if(action==="activity:approve"&&(a.stage==="submitted"||(a.stage==="referred"&&me.role==="admin"))){
+  await db.batch([db.prepare("UPDATE activity_requests SET stage='approved',approved_by=?,approved_at=? WHERE id=?").bind(me.name,time,rid),logStatement(me.email,"اعتماد تنفيذ نشاط",rid,{})]);return {};
+ }
+ if(action==="activity:evaluate"&&a.stage==="approved"){
+  if(a.ends_on>muscatDay())throw new AppError("يفتح إدخال نتيجة التنفيذ بعد بلوغ تاريخ نهاية النشاط.");
+  const v=z.object({attendance:z.number().int().min(0).max(1000000),outcome:z.string().trim().min(10).max(3000)}).parse(input);
+  const axis=await db.prepare("SELECT id FROM indicators WHERE period_id=? AND position=0").bind(a.period_id).first();
+  if(!axis)throw new AppError("مؤشر التوعية والتدريب غير موجود في الفترة.");
+  const aid=id();await db.batch([db.prepare("INSERT INTO achievements(id,ambassador_id,indicator_id,period_id,title,description,quantity,date,beneficiaries,status,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,1,?,?,'draft',?,?,?)").bind(aid,a.ambassador_id,axis.id,a.period_id,a.title,v.outcome,a.ends_on,v.attendance,me.email,time,time),db.prepare("UPDATE activity_requests SET stage='evaluated',evaluated_by=?,evaluated_at=?,attendance=?,outcome=?,draft_id=? WHERE id=?").bind(me.name,time,v.attendance,v.outcome,aid,rid),logStatement(me.email,"تقييم نشاط وإنشاء مسودة للسفير",rid,{achievement:aid,attendance:v.attendance})]);return {id:aid};
+ }
+ throw new AppError("هذا الإجراء غير متاح في المرحلة الحالية أو لصلاحية حسابك.",409);
 }

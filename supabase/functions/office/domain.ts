@@ -8,7 +8,8 @@ export interface Target {ambassador_id:string;indicator_id:string;value:number}
 export interface Achievement {id:string;ambassador_id:string;indicator_id:string;period_id:string;title:string;description:string;quantity:number;date:string;beneficiaries:number;evidence_url:string;status:Status;created_by:string;created_at:string;updated_at:string;reviewer:string;review_comment:string;reviewed_at:string|null}
 export interface EvidenceFile {id:string;achievement_id:string;key?:string;name:string;mime:string;size:number;created_at:string}
 export interface Audit {id:string;actor:string;action:string;entity_id:string;detail:string;created_at:string}
-export interface AppState {me:Member;ambassadors:Ambassador[];periods:Period[];indicators:Indicator[];targets:Target[];achievements:Achievement[];files:EvidenceFile[];members:Member[];audit:Audit[]}
+export interface ActivityRequest {id:string;period_id:string;ambassador_id:string;title:string;starts_on:string;ends_on:string;plan:string;applicant:string;created_at:string;stage:"submitted"|"referred"|"approved"|"evaluated";referred_by:string|null;approved_by:string|null;approved_at:string|null;evaluated_by:string|null;evaluated_at:string|null;attendance:number|null;outcome:string|null;draft_id:string|null}
+export interface AppState {activities?:ActivityRequest[];me:Member;ambassadors:Ambassador[];periods:Period[];indicators:Indicator[];targets:Target[];achievements:Achievement[];files:EvidenceFile[];members:Member[];audit:Audit[]}
 export const DEFAULT_AXES = [
   {label:"التوعية والتدريب",description:"ورش وجلسات مكتملة للتوعية بالتحول الرقمي، موثقة بحضور ومحتوى واضح.",unit:"جلسة",weight:25,default_target:4},
   {label:"المبادرات الرقمية",description:"مبادرات أو تحسينات رقمية منفذة، موثقة بمخرجات وأثر قابل للقياس.",unit:"مبادرة",weight:30,default_target:2},

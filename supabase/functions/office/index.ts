@@ -17,7 +17,7 @@ Deno.serve(async req=>{
  const {op,payload={}}=await req.json();
  if(op==='state')return json(await run(getState));
  if(op==='action')return json(await run((me:any)=>mutate(me,payload)));
- if(op==='download'){const row:any=await run(async(me:any)=>{const f=await database().prepare('select f.*,a.ambassador_id from files f join achievements a on a.id=f.achievement_id where f.id=?').bind(payload.id).first();if(!f||(me.role==='ambassador'&&me.ambassador_id!==f.ambassador_id))throw new AppError('الملف غير متاح.',403);return f;});
+ if(op==='download'){const row:any=await run(async(me:any)=>{const f=await database().prepare('select f.*,a.ambassador_id,a.status,exists(select 1 from activity_requests r where r.draft_id=a.id) as linked from files f join achievements a on a.id=f.achievement_id where f.id=?').bind(payload.id).first();if(!f||(me.role!=='ambassador'&&f.linked&&f.status==='draft')||(me.role==='ambassador'&&me.ambassador_id!==f.ambassador_id))throw new AppError('الملف غير متاح.',403);return f;});
  const {data,error}=await bucket.download(row.key);if(error)throw error;return new Response(data,{headers:{...headers,'Content-Type':'application/octet-stream'}});}
  if(op==='upload'){const {base64,name,id}=payload;if(typeof id!=='string'||typeof name!=='string'||typeof base64!=='string'||base64.length>13981016)throw new AppError('ملف غير صالح.');const b=Buffer.from(base64,'base64'),mime=fileType(b);if(!mime||b.length<10||b.length>10485760)throw new AppError('ملف غير مدعوم.');
  const check=async(me:any)=>{await editableAchievement(me,id);if(Number((await database().prepare('select count(*) as n from files where achievement_id=?').bind(id).first()).n)>=5)throw new AppError('الحد خمسة مرفقات.');};await run(check);

@@ -169,3 +169,6 @@ input,select,textarea{max-inline-size:100%}
  .office-card h1{font-size:1.5rem}.office-card p{font-size:.92rem}
  .app-footer{flex-wrap:wrap;font-size:.72rem}.app-footer>span:last-child{max-width:none;text-align:start}
 }
+
+.activity-work{display:grid;gap:1rem;min-width:0}.activity-work summary{padding:1rem;cursor:pointer;color:#344a83;font-weight:bold}.activity-work .panel{min-width:0;overflow-wrap:anywhere}.activity-work p{white-space:pre-wrap}.activity-work input,.activity-work textarea{max-width:100%;min-width:0;font-size:16px}.activity-work form small{display:block;margin:.5rem 0}.activity-work .form-field{margin:.4rem 0}
+@media(max-width:620px){.activity-work .form-grid{grid-template-columns:minmax(0,1fr)}}

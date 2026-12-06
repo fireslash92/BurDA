@@ -1,3 +1,4 @@
+import {ActivityRequests} from "./ActivityRequests";
 import {office,auth,sendFile} from "../lib/cloud";
 import {newId} from "../lib/id";
 "use client";
@@ -7,8 +8,9 @@ import {type AppState,type Ambassador,type Achievement,type Indicator,type Membe
 import {demoMutation,type ActionPayload} from "../lib/demo-actions";
 import {EditorModal,type ModalValue} from "./Editors";
 
-type Page="dashboard"|"ambassadors"|"achievements"|"review"|"indicators"|"reports"|"settings";
+type Page="activities"|"dashboard"|"ambassadors"|"achievements"|"review"|"indicators"|"reports"|"settings";
 const titles:Record<Page,{title:string;description:string}>={
+  activities:{title:"استمارات الأنشطة",description:"طلبات التوعية والتدريب واعتمادات المكتب وتقييم التنفيذ."},
   dashboard:{title:"لوحة متابعة الأداء",description:"نظرة شاملة على إنجازات السفراء وتحقيق المستهدفات."},
   ambassadors:{title:"سفراء التحول الرقمي",description:"ملف لكل سفير، وقراءة واضحة لأدائه ومجالات دعمه."},
   achievements:{title:"سجل الإنجازات",description:"توثيق العمل المنفذ وربطه بمؤشرات الأداء والأدلة."},
@@ -114,6 +116,7 @@ export default function DashboardApp() {
   const organizations=Array.from(new Set(data.ambassadors.map(a=>a.organization)));
   const navItems:{id:Page;title:string;icon:typeof Users;badge?:number}[]=[
     {id:"dashboard",title:"لوحة المتابعة",icon:LayoutDashboard},{id:"ambassadors",title:"السفراء",icon:Users},
+    ...(data.me.role!=="viewer"?[{id:"activities" as Page,title:"استمارات الأنشطة",icon:GraduationCap}]:[]),
     {id:"achievements",title:"الإنجازات",icon:ClipboardList},
     ...(reviewing?[{id:"review" as Page,title:"المراجعة والاعتماد",icon:CheckCheck,badge:pending.length}]:[]),
     {id:"indicators",title:"المؤشرات والمستهدفات",icon:Target},{id:"reports",title:"التقارير",icon:FileBarChart2},
@@ -129,6 +132,8 @@ export default function DashboardApp() {
       <main id="office-main" tabIndex={-1} className="main-content">
         <div className="page-heading"><div><div className="eyebrow">سفراء التحول الرقمي</div><h1 ref={headingRef} tabIndex={-1}>{titles[page].title}</h1><p>{titles[page].description}</p></div><div className="button-row">{page==="ambassadors"&&managing&&<button className="btn primary" onClick={()=>setModal({type:"ambassador"})}><Plus size={17}/>إضافة سفير</button>}{(page==="dashboard"||page==="achievements")&&(managing||data.me.role==="ambassador")&&<button className="btn primary" disabled={!!period?.locked||!data.ambassadors.some(a=>a.active&&canWriteFor(data.me,a.id))} onClick={()=>setModal({type:"achievement"})}><Plus size={17}/>تسجيل إنجاز</button>}{page==="reports"&&<><button className="btn" onClick={()=>exportCsv()}><Download size={16}/>Excel ‏(CSV)</button><button className="btn primary" onClick={()=>window.print()}><Printer size={16}/>تقرير PDF / طباعة</button></>}</div></div>
         <div className="filter-bar"><label className="period-filter"><span><Clock3 size={15}/>فترة الرصد</span><select value={periodId} onChange={e=>setPeriodId(e.target.value)} aria-label="فترة الرصد">{data.periods.map(p=><option key={p.id} value={p.id}>{p.label}{p.locked?" — مغلقة":""}</option>)}</select></label><div className="filter-divider"/><label><span>الولاية</span><select value={wilaya} onChange={e=>{setWilaya(e.target.value);setOrganization("")}}><option value="">جميع الولايات</option>{["البريمي","محضة","السنينة"].map(w=><option key={w}>{w}</option>)}</select></label><label className="organization-filter"><span>الجهة</span><select value={organization} onChange={e=>setOrganization(e.target.value)}><option value="">جميع الجهات</option>{organizations.map(o=><option key={o}>{o}</option>)}</select></label><div className="filter-end"><span className={"period-status "+(period?.locked?"locked":"")}><span className="live-dot"/>{period?.locked?"فترة مغلقة":"الرصد مفتوح"}</span><button className="icon-btn" disabled={busy} aria-label="تحديث البيانات" onClick={async()=>{if(demo){setToast({message:"العرض التجريبي محدث."});return}setBusy(true);try{await reload();setToast({message:"تم تحديث البيانات."})}catch(e){setToast({message:e instanceof Error?e.message:"تعذر التحديث.",error:true})}finally{setBusy(false)}}}><RefreshCw size={16} className={busy?"spinning":""}/></button></div></div>
+        {page==="activities"&&period&&data.me.role!=="viewer"&&<ActivityRequests key={period.id} data={data} period={period} act={requestAction} done={completed} open={id=>{const a=data.achievements.find(x=>x.id===id);if(a)setModal({type:"record",item:a})}}/>}
+        {page==="achievements"&&data.me.role!=="viewer"&&<button className="btn" onClick={()=>navigate("activities")}>التوعية والتدريب: فتح استمارات الأنشطة</button>}
         {page==="dashboard"&&<>
           <section className="overview-hero"><div><span className="hero-kicker"><span/>متابعة • توثيق • أثر</span><h2>أداء السفراء خلال فترة الرصد</h2><p>الإنجازات المعتمدة تتحول إلى مؤشرات تساعدك على تحديد التقدم، وأولويات الدعم.</p><button onClick={()=>navigate("reports")}>عرض تقرير الفترة<ArrowUpLeft size={17}/></button></div><div className="hero-visual" aria-label={"متوسط تحقق المستهدفات "+(average??0)+" بالمئة"}><div className="hero-orbit"/><div className="hero-ring" style={{background:"conic-gradient(#82d7ed 0 "+(average??0)+"%,rgba(255,255,255,.12) "+(average??0)+"% 100%)"}}><div><strong>{average===null?"—":number(average)}<small>{average===null?"":"%"}</small></strong><span>متوسط التحقق</span></div></div><span className="hero-chip"><CheckCircle2 size={14}/>{number(approved.length)} سجل معتمد</span></div></section>
           <div className="stats-grid">{[{label:"السفراء في العرض",value:number(people.length),meta:"ضمن معايير التصفية",icon:Users,tone:"teal"},{label:"متوسط تحقق المستهدفات",value:average===null?"—":number(average)+"%",meta:number(evaluated.length)+" سفير بمستهدفات مكتملة",icon:Target,tone:"blue"},{label:"إنجازات بانتظار المراجعة",value:number(pending.length),meta:"لا تدخل في احتساب الأداء",icon:Clock3,tone:"amber"},{label:"مشاركات مستفيدة",value:number(beneficiaries),meta:"من المعتمد • قد يتكرر الشخص",icon:GraduationCap,tone:"purple"}].map(({label,value,meta,icon:Icon,tone})=><section className="stat-card" key={label}><div><span>{label}</span><strong>{value}</strong><small>{meta}</small></div><span className={"stat-icon "+tone}><Icon size={22}/></span></section>)}</div>

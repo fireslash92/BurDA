@@ -1,0 +1,34 @@
+// Exercise production action handlers against an isolated relational database.
+import {build} from "esbuild";
+import {DatabaseSync} from "node:sqlite";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const db=new DatabaseSync(":memory:");
+const schema=readFileSync("supabase/migrations/202611030001_office.sql","utf8");
+db.exec(schema.slice(schema.indexOf("CREATE TABLE ambassadors"),schema.indexOf("alter table ambassadors")));
+db.exec(readFileSync("supabase/migrations/202612060001_activity_requests.sql","utf8").split("ALTER TABLE")[0].replaceAll("burda.",""));
+function stmt(q,args=[]){const s=db.prepare(q);return {bind:(...args)=>stmt(q,args),first:()=>s.get(...args),all:()=>({results:s.all(...args)}),run:()=>({meta:s.run(...args)})}}
+globalThis.activityDB={prepare:q=>stmt(q),batch:async items=>items.map(i=>i.run())};
+const bundle=await build({entryPoints:["supabase/functions/office/service.ts"],write:false,bundle:true,platform:"node",format:"esm",plugins:[{name:"testdb",setup(b){b.onResolve({filter:/^npm:zod@/},()=>({path:import.meta.resolve("zod").replace("file://","")}));b.onResolve({filter:/^\.\/db\.ts$/},()=>({path:"db",namespace:"test"}));b.onLoad({filter:/.*/,namespace:"test"},()=>({contents:"export const database=()=>globalThis.activityDB;"}));}}]});
+const {mutate,getState}=await import("data:text/javascript;base64,"+Buffer.from(bundle.outputFiles[0].contents).toString("base64"));
+db.exec("insert into periods values('p','p','2026-01-01','2026-12-31',0); insert into ambassadors values('a','a','office','x','',1,'');insert into indicators values('i','p','training','','',25,1,0); create table members(name text,role text);");
+const me={name:"Ambassador",email:"a@example.com",ambassador_id:"a",role:"ambassador"},r={...me,role:"reviewer"},admin={...me,role:"admin"};
+const req={action:"activity:submit",title:"Workshop",period_id:"p",starts_on:"2026-11-16",ends_on:"2026-11-17",plan:{place:"Office",timing:"9am",team:"A",audience:"B",goals:"C",needs:"None",phone:"12345678",signature:"Ambassador"}};
+Date.now=()=>Date.parse("2026-11-01T12:00Z");
+await assert.rejects(()=>mutate(me,{...req,starts_on:"2026-11-02"}));
+const {id}=await mutate(me,req);
+const evalReq={action:"activity:evaluate",id,attendance:21,outcome:"Workshop completed with staff."};
+await assert.rejects(()=>mutate(r,evalReq));await assert.rejects(()=>mutate(me,{action:"activity:approve",id}));
+await mutate(r,{action:"activity:refer",id});await assert.rejects(()=>mutate(r,{action:"activity:approve",id}));
+await mutate(admin,{action:"activity:approve",id});await assert.rejects(()=>mutate(r,evalReq));
+Date.now=()=>Date.parse("2026-11-18T12:00Z");
+const {id:aid}=await mutate(r,evalReq);assert.equal((await mutate(r,evalReq)).id,aid);
+const row=db.prepare("select * from achievements").get();assert.equal(row.status,"draft");assert.equal(row.beneficiaries,21);assert.equal(row.quantity,1);
+assert.equal((await getState(r)).achievements.length,0);assert.equal((await getState(me)).achievements.length,1);
+assert.equal((await getState({...me,ambassador_id:"b"})).activities.length,0);
+const payload={...row,action:"achievement",evidence_url:"https://example.org/evidence"};
+await assert.rejects(()=>mutate(me,{...payload,id:undefined}));await assert.rejects(()=>mutate(me,{...payload,beneficiaries:100}));
+await assert.rejects(()=>mutate(me,{action:"submit",id:aid}));
+await mutate(me,payload);await mutate(me,{action:"submit",id:aid});assert.equal((await getState(r)).achievements[0].status,"submitted");
+await mutate(r,{action:"review",id:aid,status:"approved",comment:""});assert.equal(db.prepare("select count(*) n from achievements where status='approved'").get().n,1);
+console.log("Activity submission, permissions, referral, evaluation, draft privacy, evidence and final approval passed.");
