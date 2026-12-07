@@ -8,7 +8,7 @@ const stages=[
 
 export function PlatformVision(){
   return <section className="burda-vision" aria-labelledby="vision-heading">
-    <header><span className="vision-compass"><Compass aria-hidden="true"/></span><div><h2 id="vision-heading">رؤية المنصة</h2><p>أن يرى مكتب المحافظ أين تقدّم سفراء التحول الرقمي، وأين يحتاجون إلى دعم.</p></div></header>
+    <header><span className="vision-compass"><Compass aria-hidden="true"/></span><div><h2 id="vision-heading" tabIndex={-1}>رؤية المنصة</h2><p>أن يرى مكتب المحافظ أين تقدّم سفراء التحول الرقمي، وأين يحتاجون إلى دعم.</p></div></header>
     <ol aria-label="من عمل السفير إلى قرار المكتب">{stages.map(({Icon,title,detail},index)=>
       <li key={title}><div className="vision-stage"><Icon aria-hidden="true" size={23}/><strong>{title}</strong></div><p>{detail}</p>{index<2&&<ArrowLeft className="vision-arrow" aria-hidden="true" size={17}/>}</li>
     )}</ol>
