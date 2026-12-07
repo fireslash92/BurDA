@@ -172,3 +172,5 @@ input,select,textarea{max-inline-size:100%}
 
 .activity-work{display:grid;gap:1rem;min-width:0}.activity-work summary{padding:1rem;cursor:pointer;color:#344a83;font-weight:bold}.activity-work .panel{min-width:0;overflow-wrap:anywhere}.activity-work p{white-space:pre-wrap}.activity-work input,.activity-work textarea{max-width:100%;min-width:0;font-size:16px}.activity-work form small{display:block;margin:.5rem 0}.activity-work .form-field{margin:.4rem 0}
 @media(max-width:620px){.activity-work .form-grid{grid-template-columns:minmax(0,1fr)}}
+
+.sidebar nav .nav-section{display:grid;gap:.18rem}.nav-section .sidebar-label{margin:.6rem 0 .15rem}.sidebar{overflow-y:auto}.attention-item b{overflow-wrap:anywhere}
