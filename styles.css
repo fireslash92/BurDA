@@ -174,3 +174,7 @@ input,select,textarea{max-inline-size:100%}
 @media(max-width:620px){.activity-work .form-grid{grid-template-columns:minmax(0,1fr)}}
 
 .sidebar nav .nav-section{display:grid;gap:.18rem}.nav-section .sidebar-label{margin:.6rem 0 .15rem}.sidebar{overflow-y:auto}.attention-item b{overflow-wrap:anywhere}
+
+.burda-vision{background:linear-gradient(115deg,#fafbff,#f2f8fa);color:#203351;border:1px solid #cad9e5;border-inline-start:5px solid #5169b1;border-radius:18px;padding:clamp(1rem,2.5vw,1.6rem);margin-block:1rem;min-width:0}
+.burda-vision header,.vision-stage{display:flex;align-items:center;gap:.7rem}.vision-compass{display:grid;place-items:center;background:#e1eaf7;color:#374e8c;border-radius:12px;flex:none;width:42px;height:42px}.burda-vision h2{font-size:1.2rem;margin:0}.burda-vision p{margin:.25rem 0 0;line-height:1.7}.burda-vision ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6rem;list-style:none;padding:0;margin:1rem 0 0}.burda-vision li{position:relative;background:white;border:1px solid #d6e0e9;border-radius:12px;padding:.85rem;min-width:0}.vision-stage svg{color:#107281;flex:none}.burda-vision li p{font-size:.9rem}.vision-arrow{position:absolute;inset-inline-end:-1.35rem;top:45%;color:#5169b1}
+@media(max-width:720px){.burda-vision ol{grid-template-columns:minmax(0,1fr);gap:1.3rem}.vision-arrow{inset-inline-start:1rem;inset-inline-end:auto;top:auto;bottom:-1.2rem;transform:rotate(-90deg)}}
