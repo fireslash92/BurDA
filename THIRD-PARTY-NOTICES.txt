@@ -90,3 +90,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Oman Government Unified Platform design tokens — @govom/tokens 0.3.0 (MIT).
+Source: https://github.com/Gov-om/design-system/tree/5c88d40ed80b3b23579bde43731f39c8ed384a83/packages/tokens
+BurDA bundles the color and spacing tokens locally in oman-gup.css; the component mappings are specific to BurDA.

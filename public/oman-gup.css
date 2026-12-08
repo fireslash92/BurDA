@@ -1,0 +1,168 @@
+/* Oman GUP @govom/tokens v0.3.0 | MIT | Gov-om/design-system @ 5c88d40 */
+/**
+ * Do not edit directly
+ * Generated on Fri, 27 Dec 2024 23:48:20 GMT
+ */
+
+:root {
+  --gup-color-accent-2xhigh: #132459;
+  --gup-color-brand-xhigh: #132459;
+  --gup-color-neutral-xhigh: #202024;
+  --gup-color-neutral-high: #27272a;
+  --gup-color-neutral-medium: #3f3f46;
+  --gup-color-neutral-low: #d0d0d4;
+  --gup-color-neutral-xlow: #fcfcfc;
+  --gup-color-neutral-contrast: #ffffff;
+  --gup-color-brand-high: #243d89;
+  --gup-color-brand-medium: #2f57cd;
+  --gup-color-brand-medium-low: #4d78ff;
+  --gup-color-brand-low: #bfd8ff;
+  --gup-color-brand-xlow: #dde9ff;
+  --gup-color-brand-contrast: #ffffff;
+  --gup-color-positive-xhigh: #114c29;
+  --gup-color-positive-high: #157f3c;
+  --gup-color-positive-medium: #16a249;
+  --gup-color-positive-low: #85efac;
+  --gup-color-positive-xlow: #f2fdf5;
+  --gup-color-warning-xhigh: #733f12;
+  --gup-color-warning-high: #a26107;
+  --gup-color-warning-medium: #ca8511;
+  --gup-color-positive-contrast: #ffffff;
+  --gup-color-warning-low: #ffe771;
+  --gup-color-warning-xlow: #fefce7;
+  --gup-color-negative-xhigh: #811d1d;
+  --gup-color-brand-accent-xhigh: #11111e;
+  --gup-color-brand-accent-high: #2a324c;
+  --gup-color-brand-accent-medium: #414e77;
+  --gup-color-brand-accent-low: #c9ccdd;
+  --gup-color-brand-accent-xlow: #eceef4;
+  --gup-color-brand-accent-contrast: #ffffff;
+  --gup-color-negative-high: #ba1c1c;
+  --gup-color-negative-medium: #dc2828;
+  --gup-color-negative-low: #ffa0a0;
+  --gup-color-negative-xlow: #fef1f1;
+  --gup-color-negative-contrast: #ffffff;
+  --gup-color-warning-contrast: #ffffff;
+  --gup-color-states-base-border: #7a7a83;
+  --gup-color-states-primary-hover: rgba(26 26 26 / 26%);
+  --gup-color-states-secondary-hover: rgba(26 26 26 / 8%);
+  --gup-color-states-secondary-active: rgba(26 26 26 / 18%);
+  --gup-color-states-primary-active: rgba(26 26 26 / 70%);
+  --gup-color-states-base-bg: #ffffff;
+  --gup-color-states-base-bg-secondary: #f4f4f5;
+  --gup-color-states-disabled-medium: #a1a1aa;
+  --gup-color-states-disabled-low: #d0d0d4;
+  --gup-color-states-inverted-primary-hover: rgba(255 255 255 / 80%);
+  --gup-color-states-inverted-primary-active: rgba(255 255 255 / 60%);
+  --gup-color-states-inverted-secondary-hover: rgba(26 26 26 / 26%);
+  --gup-color-states-inverted-disabled-medium: rgba(255 255 255 / 18%);
+  --gup-color-states-inverted-disabled-low: rgba(255 255 255 / 18%);
+  --gup-color-states-inverted-secondary-active: rgba(26 26 26 / 70%);
+  --gup-color-content-primary: #27272a;
+  --gup-color-border-medium: #d0d0d4;
+  --gup-color-background-base: #ffffff;
+  --gup-color-background-canvas: #fefcf9;
+  --gup-color-background-gradient-1-start: #eff5ff;
+  --gup-color-background-overcanvas: #eceef4;
+  --gup-color-background-elevated-container: #ffffff;
+  --gup-color-background-gradient-1-end: #f7f5f1;
+  --gup-color-background-accent-container: #eceef4;
+  --gup-color-background-navigation-bar: rgba(255 255 255 / 48%);
+  --gup-color-background-footer: #1c2133;
+  --gup-color-background-wizard-bar: #eceef4;
+  --gup-color-border-low: #e1e1e2;
+  --gup-color-border-xlow: #f4f4f5;
+  --gup-color-border-inverted-medium: rgba(255 255 255 / 26%);
+  --gup-color-border-inverted-low: rgba(255 255 255 / 18%);
+  --gup-color-border-inverted-xlow: rgba(255 255 255 / 12%);
+  --gup-color-content-secondary: #52525b;
+  --gup-color-content-tertiary: #7a7a83;
+  --gup-color-content-inverted-primary: #ffffff;
+  --gup-color-content-inverted-secondary: rgba(255 255 255 / 70%);
+  --gup-color-content-inverted-tertiary: rgba(255 255 255 / 60%);
+  --gup-color-content-inverted-link: #bfd8ff;
+  --gup-color-icon-inverse: #ffffff;
+  --gup-color-content-link: #132459;
+  --gup-color-background-gradient-2-start: #eff5ff;
+  --gup-color-background-gradient-2-end: #fafbff;
+  --gup-color-states-base-bg-control: #eceef4;
+  --gup-color-states-base-focus-ring: #9747ff;
+  --gup-color-shadow-color-1: rgba(28 33 51 / 1%);
+  --gup-color-shadow-color-2: rgba(28 33 51 / 2%);
+  --gup-color-shadow-color-3: rgba(28 33 51 / 3%);
+  --gup-color-shadow-color-4: rgba(28 33 51 / 4%);
+  --gup-color-shadow-color-5: rgba(28 33 51 / 6%);
+}
+/**
+ * Do not edit directly
+ * Generated on Fri, 27 Dec 2024 23:48:20 GMT
+ */
+
+:root {
+  --gup-spacing-component-default: 12px;
+  --gup-spacing-content-to-cta: 32px;
+  --gup-spacing-between-content: 24px;
+  --gup-spacing-between-form-fields: 20px;
+  --gup-spacing-between-items: 8px;
+  --gup-spacing-between-options: 0px;
+  --gup-spacing-between-sections: 48px;
+  --gup-spacing-between-text: 16px;
+  --gup-spacing-horizontal-between-columns: 24px;
+  --gup-spacing-image-bottom: 8px;
+  --gup-spacing-text-to-component: 16px;
+  --gup-radius-button: 999px;
+  --gup-radius-component-default: 8px;
+  --gup-radius-component-small: 4px;
+  --gup-radius-component-full: 999px;
+  --gup-radius-card: 12px;
+  --gup-padding-xs: 8px;
+  --gup-padding-sm: 16px;
+  --gup-padding-md: 24px;
+  --gup-padding-lg: 32px;
+  --gup-padding-xl: 40px;
+  --gup-icon-xs: 16px;
+  --gup-component-0: 0px;
+  --gup-component-1: 2px;
+  --gup-component-2: 4px;
+  --gup-universal-space-4: 20px;
+  --gup-component-3: 8px;
+  --gup-component-4: 12px;
+  --gup-universal-space-5: 24px;
+  --gup-component-5: 16px;
+  --gup-component-6: 20px;
+  --gup-universal-space-7: 40px;
+  --gup-component-7: 24px;
+  --gup-component-8: 32px;
+  --gup-universal-space-9: 64px;
+  --gup-universal-space-10: 80px;
+  --gup-component-9: 40px;
+  --gup-icon-sm: 20px;
+  --gup-icon-md: 24px;
+  --gup-icon-lg: 28px;
+  --gup-icon-xl: 32px;
+  --gup-stroke-focus-ring: 6px;
+}
+
+/* BurDA screen theme: GUP controls and surfaces; Tahawul accents remain in the identity artwork. */
+@media screen {
+ :root{--primary:var(--gup-color-brand-medium);--primary-dark:var(--gup-color-brand-high);--ink:var(--gup-color-neutral-xhigh);--muted:var(--gup-color-content-secondary);--border:var(--gup-color-neutral-low);--radius:var(--gup-radius-card)}
+ body{background:var(--gup-color-neutral-xlow)}
+ .app-shell .panel,.app-shell .stat-card,.app-shell .filter-bar,.app-shell .record-card,.gateway .office-card,.burda-vision{border-radius:var(--gup-radius-card);border-color:var(--gup-color-neutral-low)}
+ .panel-head h2,.page-heading h1,.gateway .office-card h1,.burda-vision h2{color:var(--gup-color-brand-xhigh)}
+ .panel-head h2,.burda-vision h2{font-size:clamp(1rem,1vw + .5rem,1.25rem);line-height:1.55}
+ .page-heading p,.panel-head p,.sidebar .sidebar-label,.stat-card small,.office-card>small,.form-field small{color:var(--gup-color-content-secondary)}
+ .gateway .office-card .btn,.office-login .btn,.workspace .btn,.modal .btn,.activity-work .btn{border-radius:var(--gup-radius-button);min-height:44px;padding-inline:var(--gup-padding-sm);font-weight:700}
+ .btn.primary,.office-login .office-card .btn.primary,.workspace .btn.primary,.modal .btn.primary{color:var(--gup-color-brand-contrast);background:var(--gup-color-brand-medium);border-color:var(--gup-color-brand-medium)}
+ .btn.primary:hover:not(:disabled),.office-login .office-card .btn.primary:hover:not(:disabled){background:var(--gup-color-brand-high)}
+ .gateway .office-card input,.form-field :is(input:not([type=checkbox]),select,textarea),.filter-bar select{border:1px solid var(--gup-color-states-base-border);border-radius:var(--gup-radius-component-default);font-size:1rem;min-height:44px;background-color:white}
+ .office-login .office-card label,.form-field>span{color:var(--gup-color-neutral-high);font-weight:700}
+ .sidebar nav button{min-height:44px;text-align:start;border-inline-start:3px solid transparent;border-radius:var(--gup-radius-component-default)}
+ .sidebar nav button.active{color:var(--gup-color-brand-xhigh);background:var(--gup-color-brand-xlow);border-inline-start-color:var(--gup-color-brand-medium)}
+ .workspace .mobile-tabs button[aria-current=page]{color:var(--gup-color-brand-high);box-shadow:inset 0 3px var(--gup-color-brand-medium)}
+ .tag.status-approved{color:var(--gup-color-positive-xhigh);background:var(--gup-color-positive-xlow)}
+ .tag.status-submitted{color:var(--gup-color-warning-xhigh);background:var(--gup-color-warning-xlow)}
+ .tag.status-returned{color:var(--gup-color-negative-xhigh);background:var(--gup-color-negative-xlow)}
+ .tag.status-draft{color:var(--gup-color-brand-accent-high);background:var(--gup-color-brand-accent-xlow)}
+ .form-grid{column-gap:var(--gup-spacing-between-form-fields)}
+ body :is(button,a,summary,input,textarea,select):focus-visible{outline:3px solid var(--gup-color-states-base-focus-ring);outline-offset:2px}
+}
